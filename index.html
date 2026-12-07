@@ -1,0 +1,68 @@
+# 海龜湯・都市奇案（AQUA BARK 海櫞）
+
+單頁靜態網站，派對用的海龜湯題庫：2,400 題、繁中／簡中／英文三語，免後端、免建置。
+
+## 檔案結構
+
+```
+index.html                        網站外殼與全部程式邏輯（約 51KB）
+data/
+  stories-1-clear-orthodox.js     清湯・本格   400 題
+  stories-2-clear-unorthodox.js   清湯・變格   400 題
+  stories-3-red-orthodox.js       紅湯・本格   400 題
+  stories-4-red-unorthodox.js     紅湯・變格   400 題
+  stories-5-black-orthodox.js     黑湯・本格   400 題
+  stories-6-black-unorthodox.js   黑湯・變格   400 題
+```
+
+題庫拆成 6 個檔案，是為了讓每個檔案都在 1MB 以下，可以直接在 GitHub 網頁上傳或線上編輯；**`index.html` 一定要和 `data/` 資料夾放在同一層**，網址才會找得到題庫。
+
+## 部署
+
+**Vercel**：把整個資料夾拖進 Vercel 的 Deployments（或連 GitHub repo 自動部署），不需要 build command，Output Directory 留空／根目錄即可。
+
+**GitHub Pages**：Settings → Pages → Source 選 `Deploy from a branch`，分支 `main`、目錄 `/ (root)`。
+
+本機測試不要直接雙擊 `index.html`（`file://` 開頭時部分瀏覽器會擋外部 script），在資料夾內執行：
+
+```bash
+python3 -m http.server 8000
+# 開 http://localhost:8000
+```
+
+## 進站驗證
+
+網站目前有「設備驗證」遮罩，`index.html` 第 493 行：
+
+```js
+const VALID_TOKENS = ["aqua-bark-k9m4-p7x2-v8q5-07"];
+```
+
+- 要換密碼就改這個字串，可放多組（`["a", "b"]`）。
+- 要**取消驗證**：刪掉 `<body>` 開頭的 `#authGate` 區塊、第 493 行起整段驗證程式，以及啟動區的 `initAuth();` 呼叫。
+- 提醒：密碼是明文寫在前端，只擋「誤闖的人」，不是真的權限控管。
+
+## 題庫格式
+
+每個檔案是一行一題的陣列，結構如下：
+
+```js
+{
+  "id": "co_001",
+  "broth": "clear",        // clear 清湯 / red 紅湯 / black 黑湯
+  "genre": "orthodox",     // orthodox 本格 / unorthodox 變格
+  "difficulty": "classic", // classic 經典 / hard 難 / bigHard 大難 / extreme 特難
+  "tc": { "title": "", "surface": "", "bottom": "", "clue": "" },
+  "sc": { "title": "", "surface": "", "bottom": "", "clue": "" },
+  "en": { "title": "", "surface": "", "bottom": "", "clue": "" }
+}
+```
+
+- `surface` 湯面（給玩家看）、`bottom` 湯底（只有湯主看）、`clue` 關鍵破案線索。
+- 難度填 `mystery` 的題目會進入「盲盒奇案」隨機池，不用另外標記。
+- 要加題：在對應檔案陣列末端加一筆，`id` 不要重複即可（例如 `co_401`）。
+- 改完記得三語都填滿，缺一個語言那一題在該語系會顯示空白。
+
+## 授權
+
+內容與程式為 AQUA BARK 海櫞所有，官網 <https://www.aqua-bark.com>。
